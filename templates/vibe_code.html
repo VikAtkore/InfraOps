@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Update Your Deployed Vibe Code</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --line: #dfe3e8;
+      --ink: #1b1f27;
+      --muted: #5f6976;
+      --brand: #0f5ea8;
+      --brand-soft: #eaf3ff;
+      --bad: #a11b1b;
+      --good: #0b6b3a;
+      --warn: #8a5a00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .topbar a {
+      text-decoration: none;
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+    }
+    p {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .alert.good {
+      background: #e8f5ee;
+      color: var(--good);
+      border: 1px solid #b9dfc9;
+    }
+    .alert.bad {
+      background: #fdecec;
+      color: var(--bad);
+      border: 1px solid #f2c4c4;
+    }
+    .muted { color: var(--muted); }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin: 14px 0 5px;
+    }
+    input[type=text], input[type=password], input[type=file] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+    input[type=password] {
+      border: 2px solid #c9d8f5;
+      background: #f8fbff;
+      font-size: 18px;
+      letter-spacing: 0.14em;
+    }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+    button.secondary {
+      background: #e8ebf0;
+      color: var(--ink);
+    }
+    .project-meta {
+      background: var(--brand-soft);
+      border: 1px solid #cfe1ff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .project-meta strong { display: block; margin-bottom: 4px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .admin-link {
+      margin-left: auto;
+      text-decoration: none;
+      color: var(--brand);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="{{ url_for('index') }}">← Back to Manage Team Tasks</a>
+      <a class="admin-link" href="{{ url_for('vibe_admin') }}">Admin Panel</a>
+    </div>
+
+    <main class="card">
+      <h1>Update your deployed vibe code</h1>
+      <p>Select your project, enter the shared secret key, and upload the updated files.</p>
+
+      {% if error %}
+        <div class="alert bad">{{ error }}</div>
+      {% endif %}
+      {% if success %}
+        <div class="alert good">{{ success }}</div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('vibe_code_upload') }}" enctype="multipart/form-data">
+        <label for="project_id">Project</label>
+        <select id="project_id" name="project_id" style="width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff;" required>
+          <option value="">Select a project</option>
+          {% for project in projects %}
+            <option value="{{ project.id }}" {% if selected_project and selected_project.id == project.id %}selected{% endif %}>{{ project.project_name }} ({{ project.developer_name }})</option>
+          {% endfor %}
+        </select>
+
+        {% if selected_project %}
+          <div class="project-meta">
+            <strong>{{ selected_project.project_name }}</strong>
+            <div>Assigned developer: {{ selected_project.developer_name }}</div>
+            <div class="small">Target folder: {{ selected_project.target_folder }}</div>
+          </div>
+        {% endif %}
+
+        <label for="secret_key">Secret key</label>
+        <input id="secret_key" type="password" name="secret_key" placeholder="Enter 10-character key" required>
+        <div class="small" style="margin-top:6px;">This key is required before any upload is accepted.</div>
+
+        <label for="uploaded_files">Files or folders to upload</label>
+        <input id="uploaded_files" type="file" name="uploaded_files" multiple webkitdirectory directory>
+        <div class="small" style="margin-top:6px;">The app will preserve relative structure and prevent uploads outside the configured project folder.</div>
+
+        <button type="submit">Upload files</button>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

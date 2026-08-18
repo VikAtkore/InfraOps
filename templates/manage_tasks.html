@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Manage Team Tasks</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --line: #dfe3e8;
+      --ink: #1b1f27;
+      --muted: #5f6976;
+      --brand: #0f5ea8;
+      --brand-soft: #eaf3ff;
+      --shadow: rgba(15, 94, 168, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 52px 20px 80px;
+    }
+
+    .header {
+      margin-bottom: 26px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 34px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 10px 26px var(--shadow);
+      padding: 28px;
+    }
+
+    .links {
+      display: grid;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .link-card {
+      display: block;
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+      padding: 18px 20px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--brand);
+      box-shadow: 0 8px 18px rgba(15, 94, 168, 0.08);
+    }
+
+    .link-card strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
+      color: var(--brand);
+    }
+
+    .link-card span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid #cfe1ff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <h1>Manage Team Tasks</h1>
+      <p>Select a task to continue.</p>
+    </header>
+
+    <main class="card">
+      <div class="tag">Tools</div>
+      <div class="links">
+        <a class="link-card" href="{{ url_for('packager') }}">
+          <strong>JDE Extension packager</strong>
+          <span>Package, validate, and deploy the browser extension with the extension packager workflow.</span>
+        </a>
+
+        <a class="link-card" href="{{ url_for('vibe_code') }}">
+          <strong>Update your deployed vibe code</strong>
+          <span>Prepare and deploy the latest vibe code update for the live environment.</span>
+        </a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

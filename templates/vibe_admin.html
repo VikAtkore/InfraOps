@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vibe Code Admin</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --line: #dfe3e8;
+      --ink: #1b1f27;
+      --muted: #5f6976;
+      --brand: #0f5ea8;
+      --brand-soft: #eaf3ff;
+      --bad: #a11b1b;
+      --good: #0b6b3a;
+      --warn: #8a5a00;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .topbar a, .topbar button {
+      text-decoration: none;
+      color: var(--brand);
+      font-weight: 600;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    h1, h2 { margin-top: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin: 14px 0 5px;
+    }
+    input, button {
+      font: inherit;
+    }
+    input[type=text], input[type=password] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    button.secondary {
+      background: #e8ebf0;
+      color: var(--ink);
+    }
+    button.warn { background: var(--bad); }
+    .secret-box {
+      background: #fff9d6;
+      border: 1px solid #ecd9a8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      margin-top: 12px;
+      word-break: break-all;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #eaf7ee;
+      color: var(--good);
+      border: 1px solid #bfdcc8;
+    }
+    .status.disabled {
+      background: #fbe8e8;
+      color: var(--bad);
+      border-color: #efc1c1;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .alert.good {
+      background: #e8f5ee;
+      color: var(--good);
+      border: 1px solid #b9dfc9;
+    }
+    .alert.bad {
+      background: #fdecec;
+      color: var(--bad);
+      border: 1px solid #f2c4c4;
+    }
+    .muted { color: var(--muted); }
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .copy-btn {
+      margin-top: 0;
+      background: #e8ebf0;
+      color: var(--ink);
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="{{ url_for('index') }}">← Back to Manage Team Tasks</a>
+      {% if authenticated %}
+      <form method="post" action="{{ url_for('vibe_admin_logout') }}">
+        <button type="submit" class="secondary">Log out</button>
+      </form>
+      {% endif %}
+    </div>
+
+    {% if not authenticated %}
+      <section class="card">
+        <h1>Vibe Code Admin</h1>
+        <p class="muted">Protect this area with the admin password.</p>
+        {% if message %}
+          <div class="alert {{ 'bad' if error else 'good' }}">{{ message }}</div>
+        {% endif %}
+        <form method="post" action="{{ url_for('vibe_admin_login') }}">
+          <label for="password">Admin password</label>
+          <input id="password" type="password" name="password" placeholder="Enter password" required>
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+    {% else %}
+      {% if message %}
+        <div class="alert {{ 'bad' if error else 'good' }}">{{ message }}</div>
+      {% endif %}
+
+      <section class="card">
+        <h1>Project Registry</h1>
+        <div class="grid">
+          <div>
+            <h2>Add a project</h2>
+            <form method="post" action="{{ url_for('vibe_admin_add_project') }}">
+              <label>Developer name</label>
+              <input type="text" name="developer_name" placeholder="Kaustubh" required>
+
+              <label>Project name</label>
+              <input type="text" name="project_name" placeholder="IT Dashboard" required>
+
+              <label>Target folder path</label>
+              <input type="text" name="target_folder" placeholder="D:\Projects\IT Dashboard">
+              <div class="note">Default suggestion: D:\Projects\&lt;Project Name&gt;</div>
+
+              <button type="submit">Add project</button>
+            </form>
+          </div>
+
+          <div>
+            <h2>Current projects</h2>
+            {% if projects %}
+              <table>
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Developer</th>
+                    <th>Key</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for project in projects %}
+                  <tr>
+                    <td>
+                      <strong>{{ project.project_name }}</strong><br>
+                      <span class="muted">{{ project.target_folder }}</span>
+                    </td>
+                    <td>{{ project.developer_name }}</td>
+                    <td>
+                      <div class="inline-actions">
+                        <span>{{ project.secret_key }}</span>
+                        <button class="copy-btn secondary" type="button" onclick="navigator.clipboard.writeText('{{ project.secret_key }}')">Copy</button>
+                      </div>
+                      <form method="post" action="{{ url_for('vibe_admin_generate_key', project_id=project.id) }}">
+                        <button type="submit" class="secondary">Generate new key</button>
+                      </form>
+                    </td>
+                    <td>
+                      <span class="status {{ 'disabled' if not project.enabled else '' }}">{{ 'Enabled' if project.enabled else 'Disabled' }}</span>
+                      <div class="inline-actions" style="margin-top:10px;">
+                        <form method="post" action="{{ url_for('vibe_admin_toggle_project', project_id=project.id) }}">
+                          <button type="submit" class="secondary">{{ 'Disable' if project.enabled else 'Enable' }}</button>
+                        </form>
+                        <form method="post" action="{{ url_for('vibe_admin_delete_project', project_id=project.id) }}">
+                          <button type="submit" class="warn">Delete</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% else %}
+              <p class="muted">No projects configured yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Audit log</h2>
+        {% if audit_log %}
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Project</th>
+                <th>Developer</th>
+                <th>Files</th>
+                <th>Names</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in audit_log %}
+              <tr>
+                <td>{{ entry.timestamp }}</td>
+                <td>{{ entry.project_name }}</td>
+                <td>{{ entry.developer_name }}</td>
+                <td>{{ entry.file_count }}</td>
+                <td>{{ entry.filenames }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="muted">No upload activity yet.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+</body>
+</html>

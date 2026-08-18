@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JDE Extension Packager</title>
+<style>
+  :root {
+    --bg:#f3f4f6; --card:#fff; --line:#e2e5ea; --ink:#1b1f27; --muted:#5c6470;
+    --brand:#0f5ea8; --good:#0b6b3a; --warn:#8a5a00; --bad:#a11b1b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.5 "Segoe UI",system-ui,sans-serif; }
+  header { background:var(--brand); color:#fff; padding:22px 32px; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  header p { margin:4px 0 0; opacity:.85; font-size:13px; }
+  main { max-width:900px; margin:0 auto; padding:26px 20px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+          padding:22px 24px; margin-bottom:20px; }
+  .card h2 { margin:0 0 4px; font-size:16px; }
+  .card h2 .step { color:var(--brand); font-weight:700; margin-right:6px; }
+  .card > p.hint { margin:0 0 18px; color:var(--muted); font-size:13px; }
+  label { display:block; font-weight:600; font-size:13px; margin:14px 0 5px; }
+  label .opt { font-weight:400; color:var(--muted); }
+  input[type=text], input[type=password], input[type=file] {
+    width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px;
+    font:inherit; background:#fff; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; }
+  .row > div { flex:1 1 260px; }
+  small.note { display:block; color:var(--muted); font-size:12px; margin-top:4px; }
+  button { background:var(--brand); color:#fff; border:0; border-radius:6px;
+           padding:9px 18px; font:inherit; font-weight:600; cursor:pointer; margin-top:18px; }
+  button.sec { background:#e8ebf0; color:var(--ink); }
+  button:disabled { opacity:.6; cursor:default; }
+  .out { margin-top:18px; display:none; }
+  .kv { border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-bottom:14px; }
+  .kv div { display:flex; gap:12px; padding:9px 12px; border-bottom:1px solid var(--line);
+            font-size:13px; align-items:flex-start; }
+  .kv div:last-child { border-bottom:0; }
+  .kv b { flex:0 0 150px; font-weight:600; color:var(--muted); }
+  .kv code { font-family:Consolas,monospace; word-break:break-all; flex:1; }
+  .copy { border:1px solid var(--line); background:#fff; border-radius:5px; font-size:11px;
+          padding:2px 8px; cursor:pointer; margin:0; color:var(--brand); font-weight:600; }
+  .dl a { display:inline-block; margin:0 8px 8px 0; padding:8px 14px; background:#e8ebf0;
+          border-radius:6px; text-decoration:none; color:var(--ink); font-size:13px;
+          font-weight:600; border:1px solid var(--line); }
+  .dl a.key { background:#fff4d6; border-color:#e6cf94; }
+  .msg { padding:11px 14px; border-radius:7px; font-size:13px; margin-bottom:12px; }
+  .msg.bad { background:#fdecec; color:var(--bad); border:1px solid #f2c4c4; }
+  .msg.warn { background:#fff6e3; color:var(--warn); border:1px solid #ecd9a8; }
+  .msg.good { background:#e8f5ee; color:var(--good); border:1px solid #b9dfc9; }
+  .msg ul { margin:6px 0 0 18px; padding:0; }
+  pre { background:#f7f8fa; border:1px solid var(--line); border-radius:7px; padding:12px;
+        font-family:Consolas,monospace; font-size:12px; overflow:auto; margin:0; }
+  details summary { cursor:pointer; font-size:13px; color:var(--brand); font-weight:600; }
+  .keywarn { background:#fff4d6; border:1px solid #e6cf94; border-radius:7px; padding:12px 14px;
+             font-size:13px; margin-top:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>JDE Extension Packager</h1>
+  <p>Everything that has to happen before the Intune profile: sign the package, pin the ID, publish the update manifest.</p>
+</header>
+
+<main>
+
+<!-- ============ Build ============ -->
+<section class="card">
+  <h2><span class="step">Steps 1, 2 &amp; 4</span>Package, pin the ID, generate update.xml</h2>
+  <p class="hint">Point this at the folder that contains <code>manifest.json</code>. You get back a signed
+     <code>.crx</code>, the patched manifest with the key pinned, <code>update.xml</code>, and the exact
+     value Intune wants.</p>
+
+  <form id="buildForm">
+    <div class="row">
+      <div>
+        <label>Extension folder <span class="opt">(pick the folder itself)</span></label>
+        <input type="file" name="folder_files" id="folderFiles" webkitdirectory directory multiple>
+        <small class="note">Or use one of the two options below.</small>
+      </div>
+      <div>
+        <label>…or a .zip of that folder</label>
+        <input type="file" name="zip_file" accept=".zip">
+        <label>…or a folder path on this machine</label>
+        <input type="text" name="folder_path" placeholder="C:\src\jde-bulk-import">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Existing signing key <span class="opt">(.pem — leave empty on the very first build)</span></label>
+        <input type="file" name="pem_file" accept=".pem,.key">
+        <small class="note">Every release after the first <b>must</b> use the same key, or the extension gets a new identity.</small>
+      </div>
+      <div>
+        <label>Key password <span class="opt">(only if the .pem is encrypted)</span></label>
+        <input type="password" name="pem_password" autocomplete="off">
+        <label>Package file name</label>
+        <input type="text" name="crx_name" value="jde-bulk-import.crx">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Package URL <span class="opt">(where the .crx will live)</span></label>
+        <input type="text" name="crx_url" placeholder="https://intranet.atkore.com/ext/jde-bulk-import.crx">
+      </div>
+      <div>
+        <label>Update manifest URL <span class="opt">(blank = same folder /update.xml)</span></label>
+        <input type="text" name="update_url" placeholder="https://intranet.atkore.com/ext/update.xml">
+      </div>
+    </div>
+
+    <button type="submit" id="buildBtn">Build package</button>
+  </form>
+
+  <div class="out" id="buildOut"></div>
+</section>
+
+<!-- ============ Identity ============ -->
+<section class="card">
+  <h2><span class="step">Step 2</span>Look up an extension ID</h2>
+  <p class="hint">The standalone replacement for <code>Get-ExtensionId.ps1</code>. Feed it the private key,
+     or a <code>key</code> value already sitting in a manifest, and it reports the ID that key produces.</p>
+  <form id="idForm">
+    <div class="row">
+      <div>
+        <label>Private key (.pem)</label>
+        <input type="file" name="pem_file" accept=".pem,.key">
+        <label>Password <span class="opt">(if encrypted)</span></label>
+        <input type="password" name="pem_password" autocomplete="off">
+      </div>
+      <div>
+        <label>…or a Base64 key value</label>
+        <input type="text" name="key_value" placeholder="MIIBIjANBgkqhkiG9w0BAQEFAAOC…">
+      </div>
+    </div>
+    <button type="submit">Get ID</button>
+  </form>
+  <div class="out" id="idOut"></div>
+</section>
+
+<!-- ============ Hosting check ============ -->
+<section class="card">
+  <h2><span class="step">Step 3</span>Check the hosting location</h2>
+  <p class="hint">Fetches the URL with no credentials, the same way a managed browser does. A SharePoint or
+     OneDrive link answers with a sign-in page, the install fails silently, and nothing appears on the device —
+     this catches that before you assign the profile.</p>
+  <form id="urlForm">
+    <div class="row">
+      <div>
+        <label>Package URL (.crx)</label>
+        <input type="text" id="chkCrx" placeholder="https://intranet.atkore.com/ext/jde-bulk-import.crx">
+      </div>
+      <div>
+        <label>Update manifest URL (.xml)</label>
+        <input type="text" id="chkXml" placeholder="https://intranet.atkore.com/ext/update.xml">
+      </div>
+    </div>
+    <button type="submit">Test both</button>
+  </form>
+  <div class="out" id="urlOut"></div>
+</section>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const appPrefix = {{ (request.script_root or app_prefix or '')|tojson }};
+const appUrl = path => {
+  const normalized = path.startsWith('/') ? path : '/' + path;
+  return appPrefix ? appPrefix + normalized : normalized;
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function kvRow(label, value, copyable) {
+  return `<div><b>${esc(label)}</b><code>${esc(value)}</code>` +
+         (copyable ? `<button class="copy" data-copy="${esc(value)}">copy</button>` : '') + `</div>`;
+}
+function wire(el) {
+  el.querySelectorAll('.copy').forEach(b => b.onclick = e => {
+    e.preventDefault();
+    navigator.clipboard.writeText(b.dataset.copy);
+    b.textContent = 'copied'; setTimeout(() => b.textContent = 'copy', 1200);
+  });
+}
+function show(el, html) { el.innerHTML = html; el.style.display = 'block'; wire(el); }
+function fail(el, msg) { show(el, `<div class="msg bad">${esc(msg)}</div>`); }
+
+/* ---- Build ---- */
+$('buildForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('buildBtn'), out = $('buildOut');
+  btn.disabled = true; btn.textContent = 'Building…';
+  show(out, '<div class="msg">Signing the package…</div>');
+  try {
+    const r = await fetch(appUrl('/build'), { method:'POST', body:new FormData(e.target) });
+    const d = await r.json();
+    if (!d.ok) { fail(out, d.error); return; }
+
+    let html = '<div class="msg good">Package built and its signature re-verified.</div>';
+
+    if (d.new_key) {
+      html += `<div class="keywarn"><b>A new signing key was generated.</b> Download
+        <b>extension-key.pem</b> below and put it in a vault or an access-controlled share right now.
+        Every future release must be signed with this same key — lose it and the extension gets a new
+        identity, so the old copy keeps running as an orphan on every machine while the replacement
+        installs alongside it.</div>`;
+    }
+
+    html += '<div class="kv" style="margin-top:14px">'
+      + kvRow('Extension ID', d.extension_id, true)
+      + kvRow('Version', d.version)
+      + kvRow('Files packaged', d.file_count + ' files, ' + (d.crx_bytes/1024).toFixed(1) + ' KB')
+      + kvRow('Signing key', d.new_key ? 'newly generated' : 'existing key you supplied')
+      + kvRow('Manifest key', d.key_changed ? 'added to manifest.json and repacked' : 'already present, unchanged')
+      + '</div>';
+
+    html += '<div class="kv">' + kvRow('Intune force-install value', d.forcelist, true) + '</div>'
+      + '<small class="note" style="margin:-8px 0 14px">Edge or Chrome settings catalog → '
+      + '“Control which extensions are installed silently” (ExtensionInstallForcelist).</small>';
+
+    if (d.warnings && d.warnings.length) {
+      html += '<div class="msg warn"><b>Worth fixing before you assign the profile:</b><ul>'
+        + d.warnings.map(w => `<li>${esc(w)}</li>`).join('') + '</ul></div>';
+    }
+
+    html += `<div class="dl">
+        <a href="${appUrl('/download/' + d.token + '/bundle')}">Download everything (.zip)</a>
+        <a href="${appUrl('/download/' + d.token + '/crx')}">${esc(d.crx_name)}</a>
+        <a href="${appUrl('/download/' + d.token + '/update')}">update.xml</a>
+        <a href="${appUrl('/download/' + d.token + '/manifest')}">manifest.json</a>
+        <a href="${appUrl('/download/' + d.token + '/notes')}">deployment notes</a>`
+      + (d.new_key ? `<a class="key" href="${appUrl('/download/' + d.token + '/pem')}">extension-key.pem</a>` : '')
+      + `</div>`;
+
+    html += `<details style="margin-top:10px"><summary>update.xml contents</summary>
+        <pre>${esc(d.update_xml)}</pre></details>`;
+    html += `<details style="margin-top:8px"><summary>Manifest key value</summary>
+        <pre>${esc(d.manifest_key)}</pre></details>`;
+    html += `<details style="margin-top:8px"><summary>Packaged files (${d.file_count})</summary>
+        <pre>${esc(d.files.join('\n'))}</pre></details>`;
+
+    show(out, html);
+  } catch (err) {
+    fail(out, 'The build request failed: ' + err);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Build package';
+  }
+};
+
+/* ---- Identity ---- */
+$('idForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('idOut');
+  const r = await fetch(appUrl('/api/identity'), { method:'POST', body:new FormData(e.target) });
+  const d = await r.json();
+  if (!d.ok) { fail(out, d.error); return; }
+  show(out, '<div class="kv">'
+    + kvRow('Extension ID', d.extension_id, true)
+    + (d.key_size ? kvRow('Key size', d.key_size + ' bits') : '')
+    + '</div>'
+    + `<details><summary>Base64 key value for manifest.json</summary><pre>${esc(d.manifest_key)}</pre></details>`
+    + `<div class="msg" style="margin-top:12px">Add this as a top-level <code>"key"</code> property in
+       manifest.json and repack, so unpacked developer builds and the deployed copy agree on the identity.</div>`);
+};
+
+/* ---- URL check ---- */
+async function checkOne(url, expect) {
+  if (!url) return '';
+  const r = await fetch(appUrl('/api/check-url'), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ url, expect })
+  });
+  const d = await r.json();
+  const cls = d.ok ? 'good' : 'bad';
+  let html = `<div class="msg ${cls}"><b>${esc(url)}</b><br>`
+    + esc(d.verdict || d.error || 'No response.');
+  if (d.status) html += `<br><small>HTTP ${d.status} · ${esc(d.content_type || 'no content type')}</small>`;
+  if (d.advice && d.advice.length)
+    html += '<ul>' + d.advice.map(a => `<li>${esc(a)}</li>`).join('') + '</ul>';
+  return html + '</div>';
+}
+$('urlForm').onsubmit = async e => {
+  e.preventDefault();
+  const out = $('urlOut');
+  show(out, '<div class="msg">Fetching both, with no credentials…</div>');
+  const html = (await checkOne($('chkCrx').value.trim(), 'crx'))
+             + (await checkOne($('chkXml').value.trim(), 'xml'));
+  show(out, html || '<div class="msg warn">Enter at least one URL.</div>');
+};
+</script>
+</body>
+</html>
